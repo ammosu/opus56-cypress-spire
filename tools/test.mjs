@@ -1,0 +1,5 @@
+// 全部數值測試平行跑：node tools/test.mjs　每項一個程序，最多同時 10 個、長的先排，各 100 秒上限
+import { spawn, execFileSync } from 'node:child_process';
+const names = execFileSync('node', ['tools/simtest.mjs', '--list']).toString().trim().split('\n'); let bad = 0; const slow = [...[...'己庚辛甲乙戊丙丁'].flatMap(c => ['照提示玩家二' + c, '照提示玩家' + c]), '實走樹1', '實走樹2', '實走樹3', '雙鉤換手', '通關熟手嫩芽', '通關新手森林', '新手三棵甲', '新手三棵乙', '枝條粗枝', '枝條細枝']; const q = [...slow.filter(n => names.includes(n)), ...names.filter(n => !slow.includes(n))], t0 = Date.now();
+await Promise.all(Array.from({ length: 10 }, async () => { while (q.length) { const n = q.shift(); await new Promise(r => { const c = spawn('node', ['tools/simtest.mjs', n]); let o = ''; c.stdout.on('data', d => o += d); c.stderr.on('data', d => o += d); const k = setTimeout(() => { o += `FAIL ${n} 逾時\n`; c.kill(); }, 100000); c.on('close', x => { clearTimeout(k); if (x) bad++; process.stdout.write(o.replace(/全部通過\n|共 .* 項失敗\n/, '')); r(); }); }); } }));
+console.log(bad ? `有 ${bad} 組失敗` : '全部通過', ((Date.now() - t0) / 1000).toFixed(0) + ' s'); process.exitCode = bad ? 1 : 0;

@@ -1,0 +1,5 @@
+// 找卡關處：node tools/stall.mjs <種子> [1=列事件]　「只照提示做」的玩家在哪個高度停超過 18 秒、救援與被抓幾次
+import { Sim } from '../src/sim/sim.js'; import { World } from '../src/sim/world.js'; import { C } from '../src/sim/config.js'; import { Guide, Literal } from '../src/guide.js';
+const seed = +process.argv[2], w = new World(7), S = new Sim({ world: w, mode: 'story' }), G = new Guide(S), B = new Literal(S, G, seed); let t = 0, best = 0, tb = 0; const gaps = [], ev = {}; let log = [];
+while (!S.finished && t < 900) { B.step(C.H); S.step(C.H); const e = S.events.splice(0); for (const q of e) if (['rescue', 'home', 'back', 'grab', 'blow', 'cut', 'break', 'wake', 'respawn'].includes(q.type)) { ev[q.type] = (ev[q.type] || 0) + 1; log.push(q.type + '@' + t.toFixed(0) + '/' + S.p.y.toFixed(0)); } G.step(C.H, e); t += C.H; if (S.p.y > best + 5) { if (t - tb > 18) gaps.push(`${best.toFixed(0)}m 停 ${(t - tb).toFixed(0)}s（${tb.toFixed(0)}–${t.toFixed(0)}）`); best = S.p.y; tb = t; } }
+console.log('種子', seed, (t / 60).toFixed(1), '分', gaps.join('；'), JSON.stringify(ev)); if (process.argv[3]) console.log(log.join(' '));

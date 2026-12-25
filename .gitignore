@@ -1,0 +1,10 @@
+node_modules/
+dist/
+logs/
+out/
+guides/
+shots/*
+!shots/history/
+dl/
+.venv/
+__pycache__/
